@@ -41,8 +41,8 @@ pub enum ClapError {
     Download(String),
 }
 
-impl<R: std::fmt::Debug> From<ort::Error<R>> for ClapError {
-    fn from(e: ort::Error<R>) -> Self {
+impl From<ort::Error> for ClapError {
+    fn from(e: ort::Error) -> Self {
         ClapError::Model(format!("{e}"))
     }
 }

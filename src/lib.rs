@@ -227,7 +227,7 @@ fn extract_and_normalize(
         .next()
         .ok_or_else(|| ClapError::Model("no output tensor".into()))?;
 
-    let (_shape, data): (&ort::value::Shape, &[f32]) = output_value
+    let (_shape, data): (&ort::tensor::Shape, &[f32]) = output_value
         .try_extract_tensor::<f32>()
         .map_err(|e| ClapError::Model(format!("extract tensor: {e}")))?;
 

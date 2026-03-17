@@ -27,7 +27,7 @@ pub fn load_session(model_path: &Path) -> Result<Session> {
         .with_optimization_level(ort::session::builder::GraphOptimizationLevel::Level3)
         .map_err(|e| ClapError::Model(format!("optimization level: {e}")))?
         .commit_from_file(model_path)
-        .map_err(|e| ClapError::Model(format!("load model {}: {e}", model_path.display())))?;
+        .map_err(|e| ClapError::Model(format!("load model: {e}")))?;
 
     Ok(session)
 }
