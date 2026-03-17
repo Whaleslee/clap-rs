@@ -55,11 +55,13 @@ let score = ClapEmbed::similarity(&a, &b);
 
 Tested against the original Python [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP):
 
-| Component | Cosine Similarity |
-|-----------|------------------|
-| Mel filterbank | **1.000** (bit-identical) |
-| Text embedding | **0.994** |
-| Audio embedding | **0.962** |
+| Component | Metric | Rust vs Python | Result |
+|-----------|--------|---------------|--------|
+| Mel filterbank (513x64) | max absolute diff | **0.00** | Bit-identical |
+| Mel spectrogram (1001x64) | cosine similarity | **0.995** | Pass |
+| Text embedding (512-dim) | cosine similarity | **0.994** | Pass |
+| Audio embedding (512-dim) | cosine similarity | **0.962** | Pass |
+| Cross-modal ranking | score diff | **< 0.01** | Pass |
 
 ```bash
 # Reproduce validation
