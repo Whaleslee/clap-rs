@@ -56,7 +56,13 @@ Cross-language validation against the Python [LAION-AI/CLAP](https://github.com/
 | Audio embedding (512-dim) | cosine similarity | **0.962** |
 | Cross-modal ranking | score diff | **< 0.01** |
 
-To reproduce: `pip install transformers torch numpy onnxruntime && python scripts/generate_fixtures.py && cargo test --test validation`
+To reproduce:
+
+```bash
+pip install transformers torch numpy onnxruntime
+python scripts/generate_fixtures.py
+cargo test --test validation
+```
 
 ## License
 
