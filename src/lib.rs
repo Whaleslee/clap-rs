@@ -184,18 +184,13 @@ impl ClapEmbed {
         let num_mel = mel::NUM_MEL_FILTERS;
 
         // Create input tensor: (1, 1, 1001, 64)
+        // Xenova quantized model has a single input: input_features
         let mel_shape: [usize; 4] = [1, 1, num_frames, num_mel];
         let mel_value = Value::from_array((mel_shape, log_mel.to_vec()))?;
 
-        // is_longer tensor: (1, 1) — always false for unfused model
-        // Use i64 zero since bool tensors can be tricky with ONNX
-        let is_longer_value = Value::from_array(([1usize, 1], vec![0i64]))?;
-
-        // Run inference
-        let inputs = ort::inputs![mel_value, is_longer_value];
+        let inputs = ort::inputs!["input_features" => mel_value];
         let outputs = self.audio_session.run(inputs)?;
 
-        // Extract embedding from first output
         extract_and_normalize(&outputs)
     }
 
@@ -203,13 +198,14 @@ impl ClapEmbed {
     fn run_text_model(
         &mut self,
         input_ids: &[i64],
-        attention_mask: &[i64],
+        _attention_mask: &[i64],
         seq_len: usize,
     ) -> Result<[f32; EMBED_DIM]> {
+        // Xenova quantized model has a single input: input_ids
+        // (attention_mask was folded into the model at export time)
         let ids_value = Value::from_array(([1usize, seq_len], input_ids.to_vec()))?;
-        let mask_value = Value::from_array(([1usize, seq_len], attention_mask.to_vec()))?;
 
-        let inputs = ort::inputs![ids_value, mask_value];
+        let inputs = ort::inputs!["input_ids" => ids_value];
         let outputs = self.text_session.run(inputs)?;
 
         extract_and_normalize(&outputs)
