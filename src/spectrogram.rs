@@ -17,13 +17,12 @@ pub const NUM_FRAMES: usize = 1001; // 1 + (480000 / 480)
 
 /// Build a periodic Hann window of length `n`.
 ///
-/// Periodic Hann: compute N+1 points, drop the last one.
-/// Matches `np.hanning` / `window_function("hann", periodic=True)`.
+/// Matches `np.hanning(n+1)[:-1]`: numpy's formula is `0.5 - 0.5*cos(2*pi*k/(M-1))`
+/// where `M = n+1`, so the denominator is `(n+1)-1 = n`.
 pub fn hann_window(n: usize) -> Vec<f64> {
-    let full_len = n + 1;
     (0..n)
         .map(|i| {
-            0.5 * (1.0 - (2.0 * std::f64::consts::PI * i as f64 / full_len as f64).cos())
+            0.5 * (1.0 - (2.0 * std::f64::consts::PI * i as f64 / n as f64).cos())
         })
         .collect()
 }

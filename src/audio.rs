@@ -144,8 +144,65 @@ fn append_audio_buffer(buffer: &AudioBufferRef, num_channels: usize, output: &mu
                 output.push(sum / num_channels as f32);
             }
         }
-        _ => {
-            // For other formats, try to get frame count and skip
+        AudioBufferRef::F64(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += buf.chan(ch)[frame] as f32;
+                }
+                output.push(sum / num_channels as f32);
+            }
+        }
+        AudioBufferRef::S24(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += buf.chan(ch)[frame].0 as f32 / 8_388_608.0;
+                }
+                output.push(sum / num_channels as f32);
+            }
+        }
+        AudioBufferRef::U16(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += (buf.chan(ch)[frame] as f32 - 32768.0) / 32768.0;
+                }
+                output.push(sum / num_channels as f32);
+            }
+        }
+        AudioBufferRef::U24(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += (buf.chan(ch)[frame].0 as f32 - 8_388_608.0) / 8_388_608.0;
+                }
+                output.push(sum / num_channels as f32);
+            }
+        }
+        AudioBufferRef::U32(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += (buf.chan(ch)[frame] as f32 - 2_147_483_648.0) / 2_147_483_648.0;
+                }
+                output.push(sum / num_channels as f32);
+            }
+        }
+        AudioBufferRef::S8(buf) => {
+            let frames = buf.frames();
+            for frame in 0..frames {
+                let mut sum = 0.0f32;
+                for ch in 0..num_channels {
+                    sum += buf.chan(ch)[frame] as f32 / 128.0;
+                }
+                output.push(sum / num_channels as f32);
+            }
         }
     }
 }

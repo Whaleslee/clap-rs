@@ -43,6 +43,10 @@ pub fn pad_or_truncate(
 ) -> Vec<f64> {
     let len = samples.len();
 
+    if len == 0 {
+        return vec![0.0; MAX_SAMPLES];
+    }
+
     if len == MAX_SAMPLES {
         return samples.to_vec();
     }
@@ -129,6 +133,20 @@ mod tests {
         assert_eq!(result.len(), MAX_SAMPLES);
         assert_eq!(result[0], 1.0);
         assert_eq!(result[48000], 0.0); // zero padding starts
+    }
+
+    #[test]
+    fn test_empty_input_repeatpad() {
+        let result = pad_or_truncate(&[], PaddingStrategy::RepeatPad, TruncationStrategy::TruncateStart);
+        assert_eq!(result.len(), MAX_SAMPLES);
+        assert!(result.iter().all(|&x| x == 0.0));
+    }
+
+    #[test]
+    fn test_empty_input_zeropad() {
+        let result = pad_or_truncate(&[], PaddingStrategy::ZeroPad, TruncationStrategy::TruncateStart);
+        assert_eq!(result.len(), MAX_SAMPLES);
+        assert!(result.iter().all(|&x| x == 0.0));
     }
 
     #[test]
