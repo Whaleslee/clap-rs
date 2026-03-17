@@ -103,7 +103,7 @@ fn test_mel_filterbank_matches_python() {
     let python_fb = load_npy_f32(&fixture_path("mel_filterbank.npy"));
     assert_eq!(python_fb.len(), 513 * 64, "Python filterbank wrong size");
 
-    let rust_fb = clap_embed_rs::mel::clap_mel_filterbank();
+    let rust_fb = clap_rs::mel::clap_mel_filterbank();
     let rust_flat: Vec<f32> = rust_fb.iter().map(|&v| v as f32).collect();
     assert_eq!(rust_flat.len(), 513 * 64);
 
@@ -134,14 +134,14 @@ fn test_sine_mel_spectrogram_matches_python() {
         .map(|i| (2.0 * std::f64::consts::PI * 440.0 * i as f64 / sr as f64).sin())
         .collect();
 
-    let padded = clap_embed_rs::preprocessing::pad_or_truncate(
+    let padded = clap_rs::preprocessing::pad_or_truncate(
         &samples,
-        clap_embed_rs::preprocessing::PaddingStrategy::RepeatPad,
-        clap_embed_rs::preprocessing::TruncationStrategy::TruncateStart,
+        clap_rs::preprocessing::PaddingStrategy::RepeatPad,
+        clap_rs::preprocessing::TruncationStrategy::TruncateStart,
     );
 
-    let mel_fb = clap_embed_rs::mel::clap_mel_filterbank();
-    let rust_mel = clap_embed_rs::spectrogram::log_mel_spectrogram(&padded, &mel_fb);
+    let mel_fb = clap_rs::mel::clap_mel_filterbank();
+    let rust_mel = clap_rs::spectrogram::log_mel_spectrogram(&padded, &mel_fb);
     assert_eq!(rust_mel.len(), 1001 * 64);
 
     let max_diff = max_abs_diff(&rust_mel, &python_mel);
@@ -182,7 +182,7 @@ fn test_sine_embedding_matches_python() {
     assert_eq!(python_fp32.len(), 512);
 
     // This test requires the ONNX model to be available
-    let mut clap = match clap_embed_rs::ClapEmbed::new("Xenova/clap-htsat-unfused") {
+    let mut clap = match clap_rs::ClapEmbed::new("Xenova/clap-htsat-unfused") {
         Ok(c) => c,
         Err(e) => {
             eprintln!("SKIP: CLAP model not available: {e}");
@@ -233,7 +233,7 @@ fn test_text_embedding_matches_python() {
     let python_embed = load_npy_f32(&fixture_path("text_the_sound_of_a_dog_barking_embed.npy"));
     assert_eq!(python_embed.len(), 512);
 
-    let mut clap = match clap_embed_rs::ClapEmbed::new("Xenova/clap-htsat-unfused") {
+    let mut clap = match clap_rs::ClapEmbed::new("Xenova/clap-htsat-unfused") {
         Ok(c) => c,
         Err(e) => {
             eprintln!("SKIP: CLAP model not available: {e}");

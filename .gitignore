@@ -2,6 +2,9 @@
 Cargo.lock
 *.onnx
 *.bin
+*.npy
 models/
 test_fixtures/
+tests/fixtures/*.npy
+tests/fixtures/*.json
 .env

@@ -1,10 +1,10 @@
 [package]
-name = "clap-embed-rs"
+name = "clap-rs"
 version = "0.1.0"
 edition = "2021"
-description = "Production-ready CLAP (Contrastive Language-Audio Pretraining) embeddings for Rust via ONNX Runtime. Produces 512-dim audio and text embeddings numerically equivalent to HuggingFace transformers ClapModel."
+description = "Rust implementation of LAION-AI/CLAP (Contrastive Language-Audio Pretraining). Produces 512-dim audio and text embeddings via ONNX Runtime for cross-modal audio search. Not related to the clap CLI argument parser."
 license = "MIT OR Apache-2.0"
-repository = "https://github.com/AWhales/clap-embed-rs"
+repository = "https://github.com/Whaleslee/clap-rs"
 keywords = ["audio", "embedding", "clap", "onnx", "machine-learning"]
 categories = ["multimedia::audio", "science"]
 rust-version = "1.75"

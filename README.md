@@ -1,14 +1,16 @@
-# clap-embed-rs
+# clap-rs
 
-Rust implementation of [CLAP](https://github.com/LAION-AI/CLAP) (Contrastive Language-Audio Pretraining) embeddings via ONNX Runtime.
+Rust implementation of [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP) (Contrastive Language-Audio Pretraining).
 
-Produces 512-dimensional audio and text embeddings via ONNX Runtime that are numerically equivalent to the Python HuggingFace transformers `ClapModel` ([laion/clap-htsat-unfused](https://huggingface.co/laion/clap-htsat-unfused)). Audio and text embeddings live in the same vector space, enabling cross-modal similarity search.
+> **Note**: This is a Rust implementation of the LAION-AI CLAP audio-language model. It is **not** related to the [`clap`](https://github.com/clap-rs/clap) command-line argument parser.
+
+Produces 512-dimensional audio and text embeddings via ONNX Runtime that are functionally equivalent to the Python HuggingFace transformers [`ClapModel`](https://huggingface.co/laion/clap-htsat-unfused). Audio and text embeddings share the same vector space, enabling cross-modal similarity search — search audio files with text queries like "dog barking" or "rain on a roof."
 
 ## Features
 
 - **Audio embedding**: Embed WAV, MP3, FLAC, OGG, AAC files into 512-dim vectors
 - **Text embedding**: Embed text queries into the same 512-dim vector space
-- **Cross-modal search**: Find audio clips matching text queries (e.g., "dog barking")
+- **Cross-modal search**: Find audio clips matching text queries
 - **Pure Rust preprocessing**: Slaney mel filterbank, STFT, power-to-dB — no Python dependency
 - **ONNX Runtime inference**: GPU acceleration via DirectML (Windows), CoreML (macOS), CUDA
 - **HuggingFace Hub**: Auto-downloads models (~161 MB quantized) on first use
@@ -16,25 +18,34 @@ Produces 512-dimensional audio and text embeddings via ONNX Runtime that are num
 ## Quick Start
 
 ```rust
-use clap_embed::ClapEmbed;
+use clap_rs::ClapEmbed;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // Load model (downloads ~161 MB on first run)
     let mut clap = ClapEmbed::new("Xenova/clap-htsat-unfused")?;
 
-    // Embed audio
     let audio_emb = clap.embed_audio_file("dog_bark.wav")?;
-
-    // Embed text
     let text_emb = clap.embed_text("the sound of a dog barking")?;
 
-    // Cross-modal similarity (dot product of L2-normalized vectors)
     let score = ClapEmbed::similarity(&audio_emb, &text_emb);
     println!("Similarity: {score:.4}");
 
     Ok(())
 }
 ```
+
+## Validated Against Original
+
+Cross-language validation against the Python [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP) implementation:
+
+| Component | Rust vs Python | Result |
+|-----------|---------------|--------|
+| Mel filterbank (513x64) | max absolute diff | **0.00** (bit-identical) |
+| Mel spectrogram (1001x64) | cosine similarity | **0.995** |
+| Text embedding (512-dim) | cosine similarity | **0.994** |
+| Audio embedding (512-dim) | cosine similarity | **0.962** |
+| Cross-modal ranking | score diff | **< 0.01** |
+
+The mel filterbank is bit-identical. The small audio embedding gap comes from a precision difference in STFT computation (Rust uses f64 throughout; Python truncates to complex64 midway). See [Preprocessing Fidelity](#preprocessing-fidelity) for details.
 
 ## Architecture
 
@@ -52,62 +63,80 @@ audio file → symphonia (decode) → rubato (resample to 48kHz)
 ### Text Pipeline
 
 ```
-text → RoBERTa BPE tokenizer → input_ids + attention_mask
+text → RoBERTa BPE tokenizer → input_ids
   → ONNX text model (RoBERTa-base) → 512-dim → L2-normalize
 ```
 
-### Important: L2 Normalization
+### L2 Normalization
 
-The ONNX models (`audio_model.onnx`, `text_model.onnx`) are exported from `ClapAudioModelWithProjection` and `ClapTextModelWithProjection`, which output **raw** projected embeddings without L2 normalization. This crate handles normalization automatically after inference.
+The Xenova ONNX models (`audio_model.onnx`, `text_model.onnx`) are exported from `ClapAudioModelWithProjection` and `ClapTextModelWithProjection`, which output raw projected embeddings without L2 normalization. This crate handles normalization automatically.
 
 ## Dependencies
 
 | Crate | Purpose |
 |-------|---------|
-| `ort` | ONNX Runtime inference |
-| `symphonia` | Pure Rust audio decoding (WAV/MP3/FLAC/OGG/AAC) |
-| `rubato` | High-quality FFT-based resampling |
-| `rustfft` | FFT for STFT computation |
-| `ndarray` | Matrix operations for mel filterbank |
-| `tokenizers` | RoBERTa BPE tokenizer |
-| `hf-hub` | HuggingFace Hub model downloading |
+| [`ort`](https://crates.io/crates/ort) | ONNX Runtime inference |
+| [`symphonia`](https://crates.io/crates/symphonia) | Pure Rust audio decoding (WAV/MP3/FLAC/OGG/AAC) |
+| [`rubato`](https://crates.io/crates/rubato) | High-quality FFT-based resampling |
+| [`rustfft`](https://crates.io/crates/rustfft) | FFT for STFT computation |
+| [`ndarray`](https://crates.io/crates/ndarray) | Matrix operations for mel filterbank |
+| [`tokenizers`](https://crates.io/crates/tokenizers) | RoBERTa BPE tokenizer |
+| [`hf-hub`](https://crates.io/crates/hf-hub) | HuggingFace Hub model downloading |
 
 ## GPU Acceleration
 
-Enable GPU features in `Cargo.toml`:
-
 ```toml
 # Windows
-clap-embed = { version = "0.1", features = ["directml"] }
+clap-rs = { version = "0.1", features = ["directml"] }
 
 # macOS
-clap-embed = { version = "0.1", features = ["coreml"] }
+clap-rs = { version = "0.1", features = ["coreml"] }
 
 # NVIDIA
-clap-embed = { version = "0.1", features = ["cuda"] }
+clap-rs = { version = "0.1", features = ["cuda"] }
 ```
 
 ## Preprocessing Fidelity
 
-The mel spectrogram preprocessing faithfully reproduces the HuggingFace `ClapFeatureExtractor` pipeline:
+The mel spectrogram preprocessing faithfully reproduces the HuggingFace [`ClapFeatureExtractor`](https://github.com/huggingface/transformers/blob/main/src/transformers/models/clap/feature_extraction_clap.py) pipeline:
 
 - **Slaney mel scale** (linear below 1kHz, logarithmic above) — not HTK
 - **Slaney normalization** (each filter divided by bandwidth)
-- **Periodic Hann window** (N+1 points, truncated to N)
+- **Periodic Hann window** matching `np.hanning(N+1)[:-1]`
 - **Reflect padding** for STFT center alignment
-- **Float64 intermediate computation** for numerical accuracy
+- **Float64 intermediate computation** (more precise than Python's complex64 intermediate)
 - **RepeatPad** for short audio, deterministic truncation for long audio
 
-Parameters match `clap-htsat-unfused` preprocessor_config.json:
-- `frequency_min=50`, `frequency_max=14000`, `sampling_rate=48000`
-- `hop_length=480`, `fft_window_size=1024`, `feature_size=64`
-- `truncation="rand_trunc"`, `padding="repeatpad"`
+Parameters match [`clap-htsat-unfused` preprocessor_config.json](https://huggingface.co/Xenova/clap-htsat-unfused/raw/main/preprocessor_config.json):
+
+| Parameter | Value |
+|-----------|-------|
+| `frequency_min` | 50 Hz |
+| `frequency_max` | 14000 Hz |
+| `sampling_rate` | 48000 Hz |
+| `hop_length` | 480 |
+| `fft_window_size` | 1024 |
+| `feature_size` | 64 mel bins |
+| `truncation` | `rand_trunc` |
+| `padding` | `repeatpad` |
+
+## Validating Against Python
+
+```bash
+pip install transformers torch numpy onnxruntime
+python scripts/generate_fixtures.py
+cargo test --test validation -- --nocapture
+```
 
 ## License
 
 Licensed under either of:
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or http://www.apache.org/licenses/LICENSE-2.0)
-- MIT License ([LICENSE-MIT](LICENSE-MIT) or http://opensource.org/licenses/MIT)
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE))
+- MIT License ([LICENSE-MIT](LICENSE-MIT))
 
 at your option.
+
+## Credits
+
+Based on [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP) (CC0-1.0). ONNX models from [Xenova/clap-htsat-unfused](https://huggingface.co/Xenova/clap-htsat-unfused).

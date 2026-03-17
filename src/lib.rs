@@ -1,16 +1,19 @@
-//! # clap-embed-rs
+//! # clap-rs
 //!
-//! Production-ready CLAP (Contrastive Language-Audio Pretraining) embeddings for Rust.
+//! Rust implementation of [LAION-AI/CLAP](https://github.com/LAION-AI/CLAP)
+//! (Contrastive Language-Audio Pretraining).
 //!
-//! Produces 512-dimensional audio and text embeddings that are numerically equivalent
-//! to the Python HuggingFace transformers `ClapModel` (`laion/clap-htsat-unfused`).
-//! Audio and text embeddings live in the same vector space, enabling cross-modal
+//! **Not related to the [`clap`](https://crates.io/crates/clap) CLI argument parser.**
+//!
+//! Produces 512-dimensional audio and text embeddings via ONNX Runtime, functionally
+//! equivalent to the Python HuggingFace transformers `ClapModel` (`laion/clap-htsat-unfused`).
+//! Audio and text embeddings share the same vector space, enabling cross-modal
 //! similarity search (e.g., find audio clips matching a text query like "dog barking").
 //!
 //! ## Quick Start
 //!
 //! ```no_run
-//! use clap_embed_rs::ClapEmbed;
+//! use clap_rs::ClapEmbed;
 //!
 //! let mut clap = ClapEmbed::new("Xenova/clap-htsat-unfused").unwrap();
 //!
