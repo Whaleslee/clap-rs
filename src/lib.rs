@@ -1,4 +1,4 @@
-//! # clap-embed
+//! # clap-embed-rs
 //!
 //! Production-ready CLAP (Contrastive Language-Audio Pretraining) embeddings for Rust.
 //!
@@ -10,7 +10,7 @@
 //! ## Quick Start
 //!
 //! ```no_run
-//! use clap_embed::ClapEmbed;
+//! use clap_embed_rs::ClapEmbed;
 //!
 //! let mut clap = ClapEmbed::new("Xenova/clap-htsat-unfused").unwrap();
 //!
