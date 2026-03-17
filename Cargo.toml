@@ -1,0 +1,48 @@
+[package]
+name = "clap-embed"
+version = "0.1.0"
+edition = "2021"
+description = "Production-ready CLAP (Contrastive Language-Audio Pretraining) embeddings for Rust via ONNX Runtime. Produces 512-dim audio and text embeddings numerically equivalent to HuggingFace transformers ClapModel."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/AWhales/clap-embed"
+keywords = ["audio", "embedding", "clap", "onnx", "machine-learning"]
+categories = ["multimedia::audio", "science"]
+rust-version = "1.75"
+
+[dependencies]
+# ONNX Runtime — inference engine for CLAP models
+ort = { version = "2.0.0-rc.11", features = ["std"] }
+
+# Audio decoding — pure Rust, zero C dependencies
+symphonia = { version = "0.5", features = ["mp3", "flac", "ogg", "aac", "pcm", "wav", "isomp4", "mkv"] }
+
+# High-quality audio resampling
+rubato = "1.0"
+audioadapter-buffers = "2.0"
+
+# FFT for STFT computation
+rustfft = "6.2"
+
+# N-dimensional arrays for mel filterbank and spectrogram matrices
+ndarray = "0.16"
+
+# HuggingFace Hub for model downloading
+hf-hub = "0.4"
+
+# RoBERTa tokenizer for text encoding
+tokenizers = { version = "0.22", default-features = false, features = ["onig"] }
+
+# Error handling
+thiserror = "2.0"
+
+[features]
+default = ["download"]
+download = []
+# GPU acceleration features (pass through to ort)
+cuda = ["ort/cuda"]
+tensorrt = ["ort/tensorrt"]
+directml = ["ort/directml"]
+coreml = ["ort/coreml"]
+
+[dev-dependencies]
+approx = "0.5"
